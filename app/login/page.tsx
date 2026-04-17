@@ -15,6 +15,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [isSignUp, setIsSignUp] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,6 +45,28 @@ export default function LoginPage() {
       toast.error(message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handlePasswordReset = async () => {
+    if (!email) {
+      toast.error("Enter your email first");
+      return;
+    }
+    setResetLoading(true);
+    try {
+      const origin = window.location.origin;
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${origin}/auth/reset`,
+      });
+      if (error) throw error;
+      toast.success("Password reset email sent");
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : "An error occurred";
+      toast.error(message);
+    } finally {
+      setResetLoading(false);
     }
   };
 
@@ -86,6 +109,17 @@ export default function LoginPage() {
           >
             {loading ? "..." : isSignUp ? "Create Account" : "Sign In"}
           </Button>
+
+          {!isSignUp && (
+            <button
+              type="button"
+              onClick={handlePasswordReset}
+              disabled={resetLoading}
+              className="w-full text-center text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {resetLoading ? "..." : "Forgot your password?"}
+            </button>
+          )}
 
           <button
             type="button"
